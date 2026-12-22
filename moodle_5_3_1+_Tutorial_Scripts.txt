@@ -1,0 +1,66 @@
+# Moodle 5.3.1+ on XAMPP (Localhost & MariaDB) - Scripts & Configurations
+# Channel: @break-and-fix
+
+----------------------------------------------------------------------
+1. METHOD 1: Direct DocumentRoot (http://localhost)
+   File: C:\xampp\apache\conf\httpd.conf
+----------------------------------------------------------------------
+DocumentRoot "C:/xampp/htdocs/moodle/public"
+<Directory "C:/xampp/htdocs/moodle/public">
+
+----------------------------------------------------------------------
+2. METHOD 2: Virtual Hosts (http://moodle.local)
+   Part A - File: C:\xampp\apache\conf\httpd.conf (uncomment)
+----------------------------------------------------------------------
+Include conf/extra/httpd-vhosts.conf
+
+----------------------------------------------------------------------
+   Part B - File: C:\xampp\apache\conf\extra\httpd-vhosts.conf
+----------------------------------------------------------------------
+<VirtualHost *:80>
+    DocumentRoot "C:/xampp/htdocs"
+    ServerName localhost
+</VirtualHost>
+
+<VirtualHost *:80>
+    DocumentRoot "C:/xampp/htdocs/moodle/public"
+    ServerName moodle.local
+    <Directory "C:/xampp/htdocs/moodle/public">
+        AllowOverride All
+        Require all granted
+    </Directory>
+</VirtualHost>
+
+----------------------------------------------------------------------
+   Part C - File: C:\Windows\System32\drivers\etc\hosts (Run Notepad as Admin)
+----------------------------------------------------------------------
+127.0.0.1       moodle.local
+
+----------------------------------------------------------------------
+3. CONFIG.PHP (Router flag)
+   File: C:\xampp\htdocs\moodle\config.php
+----------------------------------------------------------------------
+$CFG->routerconfigured = true;
+
+----------------------------------------------------------------------
+4. .HTACCESS (Moodle Router)
+   File: C:\xampp\htdocs\moodle\public\.htaccess
+----------------------------------------------------------------------
+RewriteEngine On
+
+# If we have a request which:
+# - is not a file;
+# - but is a directory;
+# - and the directory contains an index.php;
+# then redirect to the index.php in that directory.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteCond %{REQUEST_FILENAME}/index.php -f
+RewriteRule ^(.*)$ $1/index.php [L]
+
+# Rewrite / to /index.php
+RewriteRule ^$ ./index.php [L]
+
+# Anything else should be redirected to the Moodle Router.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^(.*)$ r.php [L,QSA]
